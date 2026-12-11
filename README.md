@@ -102,14 +102,13 @@ Claude Code session ──(stdio MCP: `ccdp mcp`)──┤
 
 ## Layout work: exact viewports, and the whole page in one image
 
-The display's size is not the page's size, and the difference used to be invisible. A
+The display's size is not the page's size. A
 1280x800 display gives the page 1279x712 CSS pixels — the toolbar takes 87 rows off the top
 and a scrollbar takes 15 columns off the right — and browser **zoom** rescales all of it: at
-110%, a page on that display is laid out at 1163 CSS px, not 1280. A session doing
-responsive QA read the display's width as the page's, took the app's honest horizontal
-scroll for a bug in the change under review, and had no way to fix it from inside a session.
+110%, a page on that display is laid out at 1163 CSS px, not 1280. A session that reads
+the display's width as the page's can take an honest horizontal scroll for a bug.
 
-Three things close that:
+Three things handle that:
 
 - **Every display measures itself.** On creation it loads a calibration page that paints
   known colours at known CSS sizes, and reads the capture back: the page area's rectangle,
@@ -148,16 +147,16 @@ display's: it is a document to read, not something to click.
 ## File uploads
 
 Clicking an `<input type="file">` opens the operating system's file chooser, not a part of
-the page. Two things used to make that a dead end, and both are fixed:
+the page. Two things make that work:
 
-- **The dialog never appeared at all.** With the host's D-Bus session bus in its
-  environment, Chrome asked `xdg-desktop-portal` for the chooser — a service running in the
-  *human's* desktop session, so the dialog was drawn nowhere the virtual display could see
-  it. The session bus is now scrubbed alongside Wayland and audio in `util.x_env()`, and
-  Chrome draws its own GTK chooser on the display.
-- **The dialog opened bigger than the screen.** GTK asks for ~1231x902; there is no window
-  manager here to constrain it, so its Cancel/Open row fell off the bottom of every
-  screenshot.
+- **The dialog appears on the display.** With the host's D-Bus session bus in its
+  environment, Chrome would ask `xdg-desktop-portal` for the chooser, a service in the
+  *human's* desktop session, and the dialog would be drawn where the virtual display cannot
+  see it. `util.x_env()` scrubs the session bus alongside Wayland and audio, so Chrome
+  draws its own GTK chooser on the display.
+- **The dialog is fitted to the screen.** GTK asks for ~1231x902 and there is no window
+  manager to constrain it, so without fitting its Cancel/Open row falls off the bottom of
+  every screenshot.
 
 `attach_file(path)` does the whole gesture: it fits the dialog to the display, types the
 absolute path into the location bar and clicks Open. It never presses Return: in a chooser
@@ -211,8 +210,8 @@ Active displays (2 of a maximum 8, auto, 16GB RAM). '*' marks the one this sessi
   to it, until a different one is named.
 - **Every response ends with the display it acted on and the page on it**, and says so
   loudly when that display belongs to another session. Two agents sharing one display is
-  still allowed — it is a supported way to work — but it can no longer happen silently,
-  which was the failure worth killing: a screenshot of someone else's page read as your own.
+  still allowed — it is a supported way to work — but it never happens silently, so a
+  screenshot of someone else's page is not read as your own.
 - **`new_display(url?, label?)`** creates an extra display for the same directory, with its
   own id, and makes it that session's display. Use it when the project's display is already
   busy, or to keep before and after open side by side.
