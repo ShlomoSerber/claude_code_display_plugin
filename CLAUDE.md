@@ -1,12 +1,12 @@
-@README.md
-
 # Working in this repo
+
+Start with `README.md`: it describes the program. Update it when behaviour changes.
 
 > **Always commit and push after making code changes.** When a task involves editing code,
 > finish by staging everything, committing with a clear message, and running `git push` to
 > `origin main`. Don't leave the working tree dirty at the end of a task.
 
-The README above describes the program. Notes specific to editing it:
+Notes specific to editing it:
 
 - **Name:** the brand is pending. Refer to it as "Claude Code Display Plugin" or "the
   program" — never invent or reuse a codename.
