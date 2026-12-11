@@ -51,17 +51,17 @@ Notes specific to editing it:
   `CCDP_BROWSER_FLAGS`) and are stored on the surface record so a relaunch keeps them.
   `--window-size` is deliberately *not* in `CHROME_FLAGS` — it is per surface and
   `set_viewport` changes it, so `_launch_browser` appends it.
-- **Zoom is profile state, not a flag.** A reported "`--force-device-scale-factor=1` doesn't
-  change devicePixelRatio" was Chrome *page zoom* at 110%, saved per origin in the profile
-  (`partition.per_host_zoom_levels`) by one earlier `ctrl+plus` and inherited by every later
-  session on that display. No flag can undo it: `_reset_zoom_prefs()` strips those keys
+- **Zoom is profile state, not a flag.** Chrome *page zoom* is saved per origin in the
+  profile (`partition.per_host_zoom_levels`) by any `ctrl+plus` and inherited by every later
+  session on that display, and `--force-device-scale-factor=1` does not change it. No flag can
+  undo it: `_reset_zoom_prefs()` strips those keys
   before every launch, and `press_key` watches the zoom chords go past so `viewport_line()`
   can say the display is zoomed. Don't "simplify" this back to a flag.
 - **The display measures itself.** `calibrate()` loads `CALIBRATION_HTML` — magenta page
   area, a 200-CSS-px scrolling box, a 100-CSS-px ruler — and reads the rectangle back out of
   the capture, which is the only way to know the page area, the scrollbar width and the
   scale without a DOM channel. Every marker must stay a *patch inside* the magenta, or the
-  magenta bounding box stops being the page area (that was the first version's bug). Numbers
+  magenta bounding box stops being the page area. Numbers
   are exact against the JS ground truth; if you touch the page, re-verify against a real
   `window.innerWidth`, don't reason about it.
 - **`set_viewport` restarts the display.** Xvfb fixes its framebuffer at start — its RandR
@@ -89,7 +89,7 @@ Notes specific to editing it:
   It resolves the **git worktree root** of the cwd (`rev-parse --show-toplevel`), so parallel
   agent lanes key apart even when they are nested inside the main checkout and share one
   `CLAUDE_PROJECT_DIR`. Never key on `--git-common-dir` or on walking up to `.git`: both
-  collapse every worktree of a repo onto one display, which is the bug this fixed.
+  collapse every worktree of a repo onto one display.
 - **Surface keys:** a workspace's first display is `project_key(dir)`; extras are
   `<key>-2`, `<key>-3`. `registry.reserve()` hands out the key, the X display number and the
   cap check in **one** locked operation — allocating them separately let two lanes creating

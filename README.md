@@ -131,8 +131,8 @@ Three things handle that:
   takes `width`/`height` for the same thing at creation time.
 
 - **Zoom is pinned and watched.** Chrome persists zoom per origin in the profile, so one
-  stray `ctrl+plus` outlived the session that pressed it and every later session inherited a
-  page laid out 10% narrow. The saved zoom levels are now cleared before every browser
+  stray `ctrl+plus` would outlive the session that pressed it and leave every later session a
+  page laid out 10% narrow. The saved zoom levels are cleared before every browser
   launch, `--force-device-scale-factor=1` stops the X server's DPI moving the scale, and the
   zoom chords are tracked as they go past so a zoomed display says so on every screenshot
   instead of quietly lying about its width.
